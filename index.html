@@ -152,6 +152,9 @@ input[type=text]{width:100%;background:#0005;border:1px solid var(--line);border
 .zmb button::after{content:"";position:absolute;inset:-4px}.zmb span{font-size:10px;color:var(--mute);text-align:center}
 body.pso .zmb{display:none}
 .zmsel{display:flex;gap:4px;flex-wrap:wrap}.zmsel button{min-width:44px;min-height:34px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;font:inherit;font-size:12px}.zmsel button.on{border-color:var(--gold);color:var(--gold)}
+.updb{position:fixed;z-index:90;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);width:min(440px,calc(100vw - 20px));background:#2a2015;border:2px solid var(--gold);border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);display:flex;gap:10px;align-items:center}
+.updb[hidden]{display:none}.updb .tx{flex:1;font-size:13px;line-height:1.45}.updb .tx b{color:var(--gold);font-size:15px}.updb .tx small{display:block;color:var(--mute);margin-top:2px;max-height:3em;overflow:hidden}
+.updb button{min-height:40px;border-radius:10px;border:0;font:inherit;font-weight:800;padding:0 14px}.updb .go{background:var(--gold);color:#1b1410}.updb .no{background:transparent;color:var(--mute);padding:0 8px}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:60;background:#000d;border:1px solid var(--line);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .sm{font-size:12px;color:var(--mute)}
@@ -252,6 +255,22 @@ body.pso .psheet{display:flex}
 .ti i{position:absolute;right:-5px;bottom:-5px;font:700 11px/16px var(--ff);font-style:normal;letter-spacing:0;background:#12100d;color:#f0e6d0;border:1px solid var(--line);border-radius:8px;padding:0 4px}
 .ti i:empty{display:none}.ti i.hi{background:#f3c64a;border-color:#f3c64a;color:#12100d}
 .eft{image-rendering:pixelated;place-items:end;padding:2px 8px;font-size:20px;font-weight:700;color:#f0e6d0;text-shadow:0 2px 0 #000,0 0 6px #000}
+/* ===== 화면 다듬기: 상단 2줄 격자(이름 안 잘림) · 창 안 상자 정리 · 기록 5칸 · 착용 장비 한 줄씩 · 팔기 버튼 표시 ===== */
+.hr1{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"lv hp hp gd" "nm nm rs rs";column-gap:10px;row-gap:4px;align-items:center;min-height:0}
+.hr1 .bars,.hr1 .gdc{display:contents}
+.hr1 .lv{grid-area:lv}.hr1 .bar.hp{grid-area:hp}.hr1 .gold{grid-area:gd;text-align:right}
+.hr1 .nmr{grid-area:nm;min-width:0;align-items:center}.hr1 .gdc small{grid-area:rs;text-align:right;display:block}
+.nm{flex:0 1 auto;min-width:0}.nmr>*{flex:none}.nmr .nm{flex:0 1 auto}
+.nmr .xp{margin-left:auto}
+@media (max-width:360px){.gdc small{display:block}.nmr .xp{display:none}}
+.psb .card .card{border:1px solid var(--line)!important;border-radius:12px!important;padding:12px!important;background:#12100d!important}
+#stats{grid-template-columns:repeat(5,1fr);row-gap:10px}
+.eqs{grid-template-columns:1fr!important}.eqs .it{margin-top:0}.eqs .it .tn small{white-space:nowrap}
+.btn.sell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:64px;line-height:1}
+.btn.sell small{font:400 11px/1 var(--ff);color:var(--mute)}
+.zb .zn small{display:block;margin-top:2px}
+.btn svg.ic,.svq svg.ic,.instTop svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+.btn svg.ic,.instTop svg.ic{margin-right:5px}
 </style>
 </head>
 <body>
@@ -275,7 +294,7 @@ body.pso .psheet{display:flex}
       <div class="tg"><span>화면 배율</span><span class="zmsel" id="zmsel"></span></div>
       <div class="tg"><span>조작이 없으면 절전 모드로</span><span class="svsel" id="svsel"></span></div>
       <div class="tg"><span>배터리 20% 아래면 절전 모드로</span><button class="sw" id="swSvb" aria-pressed="false" aria-label="배터리 절전"></button></div>
-      <div class="row" style="margin:6px 0"><button class="btn" id="svNow">🌙 지금 절전 모드</button></div>
+      <div class="row" style="margin:6px 0"><button class="btn" id="svNow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>지금 절전 모드</button></div>
       <div class="tg"><span>죽으면 마을에서 쉬었다가 같은 사냥터로</span><span class="sm">항상 켜짐</span></div>
     </div>
   </section>
@@ -319,8 +338,9 @@ body.pso .psheet{display:flex}
 <div class="enfx" id="enfx" hidden><div class="efb"><div class="efs" id="efs"><div class="eft" id="eft"></div><div class="efn" id="efn"></div><div class="efbar"><i></i></div><div class="efr" id="efr"></div></div><div class="efa" id="efa"></div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="efstop">그만하기</button><button class="btn pri" id="efok" hidden>확인</button></div></div></div>
 <div class="cc" id="cc" hidden><div class="ccw" id="ccw"></div></div>
 <div class="svw" id="svw" hidden role="button" aria-label="절전 모드 — 화면을 1초 길게 누르면 풀려요"><div class="svb" id="svb"></div><div class="svh" id="svh"></div></div>
-<button type="button" class="instTop" id="instTop" hidden>📲 앱 설치</button>
-<div class="zmb" id="zmb"><button type="button" data-zm="1" aria-label="크게 보기">+</button><span id="zmv">100%</span><button type="button" data-zm="-1" aria-label="작게 보기">−</button><button type="button" class="svq" aria-label="절전 모드">🌙</button></div>
+<button type="button" class="instTop" id="instTop" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg>앱 설치</button>
+<div class="zmb" id="zmb"><button type="button" data-zm="1" aria-label="크게 보기">+</button><span id="zmv">100%</span><button type="button" data-zm="-1" aria-label="작게 보기">−</button><button type="button" class="svq" aria-label="절전 모드"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></button></div>
+<div class="updb" id="updb" hidden role="alert"><div class="tx"><b>🔔 새 업데이트가 있어요</b><small id="updtx"></small></div><button type="button" class="go" id="updgo">업데이트</button><button type="button" class="no" id="updno" aria-label="나중에">✕</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -400,8 +420,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports={zoneFor,TIERP,CLS
 
 </script>
 <script>
-const BUILD=23;
-const PATCH=[["b23","절전 모드 화면 잘 보이게: 시계·글자를 더 크고 밝게, 경고는 밝은 빨강 · 푸는 방법 안내를 항상 표시하고 누르는 동안 밝아짐 · 필드 왼쪽(+/− 아래)에 🌙 버튼으로 바로 절전"],["b22","태블릿·가로 화면에서 필드가 화면을 꽉 채움 · 화면 배율 조정(70~140%): 필드 왼쪽 +/− 버튼, 두 손가락으로 벌리고 오므리기, 사냥 탭 자동 설정 · 넓은 화면에서는 메뉴 창도 더 넓게"],["b21","앱 설치 잘 보이게: 오른쪽 위 '📲 앱 설치' 버튼(설치 전까지) · 처음 안내가 캐릭터 만들기 화면 뒤에 가려지던 문제 수정 · 카카오톡·네이버 앱 안에서 열면 크롬/사파리로 여는 방법 안내(안드로이드는 크롬으로 열기 버튼)"],["b20","절전 모드(픽셀 히어로즈와 같은 방식): 화면을 검게 하고 그림을 멈춰 배터리를 아끼고, 사냥은 그대로 · 시계·경과 시간·레벨·얻은 골드·경험치·처치·가방·체력과 경고(사망·물약 소진·가방 가득) 표시, 1분마다 글자 위치 이동 · 화면을 1초 길게 누르면 풀리고 그동안 얻은 것 요약 · 조작이 없으면 자동 진입(끔/1/3/5/10분, 기본 3분) · 배터리 20% 아래 자동 진입(선택) · 사냥 탭 자동 설정과 전체 메뉴에서 바로 켜기"],["b19","착용 장비는 위쪽 프로필을 누르면 보임(능력치와 같은 창) · 하단 '장비' 탭은 '가방' 탭으로 · 가방은 기본 50칸, 골드로 10칸씩 최대 300칸까지 늘리기(5,000G부터 1.25배씩)"],["b18","앱 설치: 휴대폰 홈 화면에 올드 헌터 아이콘으로 설치(주소창 없이 앱처럼) · 전체 메뉴 → 앱 설치 · 처음 한 번 안내 · 아이폰은 사파리 공유 → 홈 화면에 추가 · 인터넷이 잠깐 끊겨도 마지막 화면으로 열림"],["b17","모습 보완: 전직 갈래마다 포인트 색·옷 색조·발밑 고리(2차는 금빛 테와 고리 하나 더) · 수호기사는 큰 방패 · 궁수 팔보호대, 마법사 곁에 떠 있는 마법서 · 강화 연출 칸에 장비 아이콘"],["b16","능력치는 위쪽 프로필(레벨·이름)을 누르면 창으로 열림(공격·방어·체력·공격속도·치명타·골드 + 힘·덱·럭) · 채팅은 하단 탭에 '채팅' 버튼(새 글 수 표시), 창은 탭 위로 열림 · 필드 위 채팅 미리보기는 없앰"],["b15","채팅: 전체 채널 하나(최근 50개) · 필드 왼쪽 아래 최근 2줄 미리보기, 누르면 채팅 창 · 전체 메뉴에 채팅 · 60자, 3초에 한 번, 같은 말 연달아 금지 · 이름 길게 누르면 그 사람 글 숨기기(내 기기만) · +9 이상 강화 성공·9·10단계 장비·전직은 자동 알림 · 미리보기 끄기 설정 · 깃허브 판에서만 켜짐"],["b14","장비 디자인: 부위·직업별 도트 아이콘(검·활·지팡이, 투구·두건·모자, 갑옷·가죽옷·로브, 방패·팔보호대·마법서, 신발) · 단계 색 테두리, 5단계부터 보석 · 강화 수치 딱지(+7부터 금색) · 투구·신발 단계 색이 캐릭터에 보임 · 기사는 방패를 듦"],["b13","전직: Lv30 1차(기사 수호기사/광전사 · 궁수 저격수/유격수 · 마법사 원소술사/흑마법사), Lv60 2차(같은 갈래 상위) · 조건은 레벨 + 사냥터 보스 1회 + 골드 · 갈래마다 장단점과 고유 효과 · 1차 뒤 갈래 바꾸기 100,000G · 조건이 되면 이름 옆 '전직 가능'"],["b12","장비 부위 확장: 무기 + 투구·갑옷·방패(궁수 팔보호대, 마법사 마법서)·신발 5칸 · 방어구 능력치를 갑옷 40%·방패 25%·투구 20%·신발 15%로 나눔(4부위가 같으면 예전과 똑같음) · 드랍은 부위 5종 중 하나 · 상점 부위별 판매 · 가방 50칸·부위별 거르기 · 강화 탭 부위 알약 줄 · 기존 캐릭터는 입던 방어구와 같은 투구·방패·신발 1회 지급"],["b11","스탯 추가: 레벨 업마다 힘·덱·럭 3포인트(힘=공격력·체력, 덱=공격속도·방어, 럭=치명타·골드) · 추천 분배대로 자동으로 찍는 스위치(기본 켜짐) · 장비 탭 맨 위 능력치 카드(+ 길게 누르면 연속) · 초기화(레벨×500G) · 기존 캐릭터는 지금 능력치 그대로 추천 분배로 바꿔 줌"],["b10","활 동작 개선: 활을 손에 쥐고 몬스터 쪽으로 겨눔 · 쏘기 전에 시위를 당기고 화살을 메김 · 쏜 뒤 시위 떨림"],["b9","캐릭터를 날씬하게 다시 그림 · 앞·뒤·옆 세 방향 모습 추가(몬스터 쪽으로 몸을 돌림) · 걷는 동작 4박자 · 검기가 공격 방향을 따라감"],["b8","처음 들어오면 캐릭터 만들기: 시작 화면 → 직업 고르기(모습·능력 막대) → 모습 정하기(피부·머리/투구 색) → 이름 짓기(2~10글자, 한글·영문·숫자, 주사위로 아무 이름) → 확인 후 모험 시작"],["b7","강화 연출(빛이 모이다가 성공하면 번쩍, 실패하면 부서짐) · 자동 강화(목표 +N까지, 주문서가 떨어지거나 장비가 사라지면 멈춤, 중간에 그만하기) · 강화 연출 건너뛰기 설정 따로"],["b6","캐릭터·효과 보완: 캐릭터를 더 크고 자세하게 다시 그림 · 맞으면 붉게 번쩍 · 치명타와 보스 처치 때 화면 흔들림 · 기사 베기 자국, 화살 명중 불꽃, 마법 폭발 고리 · 몬스터가 쓰러질 때 잔상 · 레벨 업 빛기둥 · 물약·장비 획득·보스 등장 효과 · +7 이상 무기는 빛나고 좋은 방어구는 기운이 피어오름"],["b5","게임 화면을 크게: 필드가 화면을 가득 채움 · 사냥터를 포함한 모든 메뉴는 하단 탭을 누르면 아래에서 올라옴(다시 누르거나 아래로 끌면 닫힘) · 보스 게이지는 필드 아래쪽에 표시"],["b4","화면 틀을 픽셀 히어로즈와 같게: 색·글자 규칙 · 상단 상태 줄 · 하단 탭 아이콘 · 옆으로 밀어 탭 넘기기 · 탭 줄을 위로 밀거나 전체를 누르면 전체 메뉴 · 창을 아래로 끌어 닫기"],["b3","그래픽 다듬기: 캐릭터·몬스터 도트를 새로 그림(테두리·음영) · 몬스터가 이름에 맞는 모습으로 · 착용한 무기·방어구 단계 색이 캐릭터에 보임 · 사냥터마다 다른 바닥 무늬 · 타격·처치·레벨 업 효과 · 조준 표시"],["b2","전투 화면을 위에서 내려다보는 필드로 바꿈: 캐릭터가 사냥터를 돌아다니며 여러 몬스터를 찾아가 사냥 · 3번째 사냥터부터는 몬스터가 먼저 덤빔 · 작은 지도"],["b1","올드 헌터 첫 공개: 자동 사냥 · 사냥터 10곳 · 보스(200마리마다) · 보스 드랍 10%, 일반 몹 10만분의 1 · 무기/방어구 10단계 · +6 안전, +7부터 실패 시 소멸 · +10 승급 · 접속 안 한 동안 최대 8시간 사냥"]];
+const BUILD=25;
+const PATCH=[["b25","채팅이 안 보내지던 문제 수정(서버와 주고받는 값 이름 문제) · 새 버전이 올라오면 화면 위에 업데이트 알림 → 누르면 바로 최신으로 (앱으로 설치한 경우도)"],["b24","화면 다듬기: 위쪽 상태 줄을 2줄로 정리해 이름이 잘리지 않음 · 사냥터 설명 두 줄로 · 가방 팔기 버튼에 '팔기' 표시 · 착용 장비는 한 줄에 하나씩 · 기록 칸 5열 · 자동 강화 상자 테두리 정리 · 절전·앱 설치 버튼 아이콘 통일"],["b23","절전 모드 화면 잘 보이게: 시계·글자를 더 크고 밝게, 경고는 밝은 빨강 · 푸는 방법 안내를 항상 표시하고 누르는 동안 밝아짐 · 필드 왼쪽(+/− 아래)에 🌙 버튼으로 바로 절전"],["b22","태블릿·가로 화면에서 필드가 화면을 꽉 채움 · 화면 배율 조정(70~140%): 필드 왼쪽 +/− 버튼, 두 손가락으로 벌리고 오므리기, 사냥 탭 자동 설정 · 넓은 화면에서는 메뉴 창도 더 넓게"],["b21","앱 설치 잘 보이게: 오른쪽 위 '📲 앱 설치' 버튼(설치 전까지) · 처음 안내가 캐릭터 만들기 화면 뒤에 가려지던 문제 수정 · 카카오톡·네이버 앱 안에서 열면 크롬/사파리로 여는 방법 안내(안드로이드는 크롬으로 열기 버튼)"],["b20","절전 모드(픽셀 히어로즈와 같은 방식): 화면을 검게 하고 그림을 멈춰 배터리를 아끼고, 사냥은 그대로 · 시계·경과 시간·레벨·얻은 골드·경험치·처치·가방·체력과 경고(사망·물약 소진·가방 가득) 표시, 1분마다 글자 위치 이동 · 화면을 1초 길게 누르면 풀리고 그동안 얻은 것 요약 · 조작이 없으면 자동 진입(끔/1/3/5/10분, 기본 3분) · 배터리 20% 아래 자동 진입(선택) · 사냥 탭 자동 설정과 전체 메뉴에서 바로 켜기"],["b19","착용 장비는 위쪽 프로필을 누르면 보임(능력치와 같은 창) · 하단 '장비' 탭은 '가방' 탭으로 · 가방은 기본 50칸, 골드로 10칸씩 최대 300칸까지 늘리기(5,000G부터 1.25배씩)"],["b18","앱 설치: 휴대폰 홈 화면에 올드 헌터 아이콘으로 설치(주소창 없이 앱처럼) · 전체 메뉴 → 앱 설치 · 처음 한 번 안내 · 아이폰은 사파리 공유 → 홈 화면에 추가 · 인터넷이 잠깐 끊겨도 마지막 화면으로 열림"],["b17","모습 보완: 전직 갈래마다 포인트 색·옷 색조·발밑 고리(2차는 금빛 테와 고리 하나 더) · 수호기사는 큰 방패 · 궁수 팔보호대, 마법사 곁에 떠 있는 마법서 · 강화 연출 칸에 장비 아이콘"],["b16","능력치는 위쪽 프로필(레벨·이름)을 누르면 창으로 열림(공격·방어·체력·공격속도·치명타·골드 + 힘·덱·럭) · 채팅은 하단 탭에 '채팅' 버튼(새 글 수 표시), 창은 탭 위로 열림 · 필드 위 채팅 미리보기는 없앰"],["b15","채팅: 전체 채널 하나(최근 50개) · 필드 왼쪽 아래 최근 2줄 미리보기, 누르면 채팅 창 · 전체 메뉴에 채팅 · 60자, 3초에 한 번, 같은 말 연달아 금지 · 이름 길게 누르면 그 사람 글 숨기기(내 기기만) · +9 이상 강화 성공·9·10단계 장비·전직은 자동 알림 · 미리보기 끄기 설정 · 깃허브 판에서만 켜짐"],["b14","장비 디자인: 부위·직업별 도트 아이콘(검·활·지팡이, 투구·두건·모자, 갑옷·가죽옷·로브, 방패·팔보호대·마법서, 신발) · 단계 색 테두리, 5단계부터 보석 · 강화 수치 딱지(+7부터 금색) · 투구·신발 단계 색이 캐릭터에 보임 · 기사는 방패를 듦"],["b13","전직: Lv30 1차(기사 수호기사/광전사 · 궁수 저격수/유격수 · 마법사 원소술사/흑마법사), Lv60 2차(같은 갈래 상위) · 조건은 레벨 + 사냥터 보스 1회 + 골드 · 갈래마다 장단점과 고유 효과 · 1차 뒤 갈래 바꾸기 100,000G · 조건이 되면 이름 옆 '전직 가능'"],["b12","장비 부위 확장: 무기 + 투구·갑옷·방패(궁수 팔보호대, 마법사 마법서)·신발 5칸 · 방어구 능력치를 갑옷 40%·방패 25%·투구 20%·신발 15%로 나눔(4부위가 같으면 예전과 똑같음) · 드랍은 부위 5종 중 하나 · 상점 부위별 판매 · 가방 50칸·부위별 거르기 · 강화 탭 부위 알약 줄 · 기존 캐릭터는 입던 방어구와 같은 투구·방패·신발 1회 지급"],["b11","스탯 추가: 레벨 업마다 힘·덱·럭 3포인트(힘=공격력·체력, 덱=공격속도·방어, 럭=치명타·골드) · 추천 분배대로 자동으로 찍는 스위치(기본 켜짐) · 장비 탭 맨 위 능력치 카드(+ 길게 누르면 연속) · 초기화(레벨×500G) · 기존 캐릭터는 지금 능력치 그대로 추천 분배로 바꿔 줌"],["b10","활 동작 개선: 활을 손에 쥐고 몬스터 쪽으로 겨눔 · 쏘기 전에 시위를 당기고 화살을 메김 · 쏜 뒤 시위 떨림"],["b9","캐릭터를 날씬하게 다시 그림 · 앞·뒤·옆 세 방향 모습 추가(몬스터 쪽으로 몸을 돌림) · 걷는 동작 4박자 · 검기가 공격 방향을 따라감"],["b8","처음 들어오면 캐릭터 만들기: 시작 화면 → 직업 고르기(모습·능력 막대) → 모습 정하기(피부·머리/투구 색) → 이름 짓기(2~10글자, 한글·영문·숫자, 주사위로 아무 이름) → 확인 후 모험 시작"],["b7","강화 연출(빛이 모이다가 성공하면 번쩍, 실패하면 부서짐) · 자동 강화(목표 +N까지, 주문서가 떨어지거나 장비가 사라지면 멈춤, 중간에 그만하기) · 강화 연출 건너뛰기 설정 따로"],["b6","캐릭터·효과 보완: 캐릭터를 더 크고 자세하게 다시 그림 · 맞으면 붉게 번쩍 · 치명타와 보스 처치 때 화면 흔들림 · 기사 베기 자국, 화살 명중 불꽃, 마법 폭발 고리 · 몬스터가 쓰러질 때 잔상 · 레벨 업 빛기둥 · 물약·장비 획득·보스 등장 효과 · +7 이상 무기는 빛나고 좋은 방어구는 기운이 피어오름"],["b5","게임 화면을 크게: 필드가 화면을 가득 채움 · 사냥터를 포함한 모든 메뉴는 하단 탭을 누르면 아래에서 올라옴(다시 누르거나 아래로 끌면 닫힘) · 보스 게이지는 필드 아래쪽에 표시"],["b4","화면 틀을 픽셀 히어로즈와 같게: 색·글자 규칙 · 상단 상태 줄 · 하단 탭 아이콘 · 옆으로 밀어 탭 넘기기 · 탭 줄을 위로 밀거나 전체를 누르면 전체 메뉴 · 창을 아래로 끌어 닫기"],["b3","그래픽 다듬기: 캐릭터·몬스터 도트를 새로 그림(테두리·음영) · 몬스터가 이름에 맞는 모습으로 · 착용한 무기·방어구 단계 색이 캐릭터에 보임 · 사냥터마다 다른 바닥 무늬 · 타격·처치·레벨 업 효과 · 조준 표시"],["b2","전투 화면을 위에서 내려다보는 필드로 바꿈: 캐릭터가 사냥터를 돌아다니며 여러 몬스터를 찾아가 사냥 · 3번째 사냥터부터는 몬스터가 먼저 덤빔 · 작은 지도"],["b1","올드 헌터 첫 공개: 자동 사냥 · 사냥터 10곳 · 보스(200마리마다) · 보스 드랍 10%, 일반 몹 10만분의 1 · 무기/방어구 10단계 · +6 안전, +7부터 실패 시 소멸 · +10 승급 · 접속 안 한 동안 최대 8시간 사냥"]];
 const $=id=>document.getElementById(id);
 const fmt=n=>{n=Math.floor(n);if(n>=1e8)return (n/1e8).toFixed(n>=1e9?0:1)+"억";if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+"만";return n.toLocaleString("ko-KR")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -771,7 +791,7 @@ function hud(){const s=S();$("lv").textContent="Lv"+P.lv;$("lv").classList.toggl
   const n=need(P.lv);$("exb").style.width=(P.lv>=MAXLV?100:P.ex/n*100)+"%";$("ext").textContent=P.lv>=MAXLV?"MAX":(P.ex/n*100).toFixed(2)+"%";
   $("pt").textContent=fmt(P.pot);$("sr").textContent=fmt(P.scroll);$("zn").textContent=ZONES[P.zone].n;
   const k=P.zk[P.zone];$("bgb").style.width=(k/BOSS_EVERY*100)+"%";$("bgn").textContent=k>=BOSS_EVERY?"등장!":`${k}/${BOSS_EVERY}`;$("bgt").textContent="보스 "+ZONES[P.zone].boss}
-function drawZones(){$("zl").innerHTML=ZONES.map((z,i)=>{const lock=P.lv<z.lv-5;const gm=lvGapMul(P,i);return `<button class="zb${i===P.zone?" on":""}" data-z="${i}" ${lock?"disabled":""}><span class="zc" style="background:${z.col}"></span><span class="zn">${z.n}<br><small>권장 Lv${z.lv}+ · ${z.mobs.join(", ")} · 드랍: ${TIERP[i]||"기본"} 장비</small></span><small>${lock?"잠김":gm<1?`경험치 ${Math.round(gm*100)}%`:i===P.zone?"사냥 중":""}</small></button>`}).join("")}
+function drawZones(){$("zl").innerHTML=ZONES.map((z,i)=>{const lock=P.lv<z.lv-5;const gm=lvGapMul(P,i);return `<button class="zb${i===P.zone?" on":""}" data-z="${i}" ${lock?"disabled":""}><span class="zc" style="background:${z.col}"></span><span class="zn">${z.n}<small>권장 Lv${z.lv}+ · 드랍 ${TIERP[i]||"기본"} 장비</small><small>${z.mobs.join(" · ")}</small></span><small>${lock?"잠김":gm<1?`경험치 ${Math.round(gm*100)}%`:i===P.zone?"사냥 중":""}</small></button>`}).join("")}
 const itTile=it=>`<span class="ti" style="border-color:${TCOL[it.t]}"><img src="${itIcon(it,P.cls)}" alt=""><i${it.k>=7?' class="hi"':""}>${it.k?"+"+it.k:""}</i></span>`;
 const itStat=it=>it.s==='w'?`공격 +${fmt(wAtk(it))}`:`방어 +${fmt(pDef(it))} · 체력 +${fmt(pHp(it))}`;
 const SPN={str:["힘","공격력·체력"],dex:["덱","공격속도·방어"],luk:["럭","치명타·골드"]};
@@ -788,7 +808,7 @@ function drawEq(){const s=S();drawSp();if($("eqs"))$("eqs").innerHTML=eqCell('w'
   $("invn").textContent=`${P.inv.length}/${invMax()}`;
   if($("invx"))$("invx").innerHTML=invMax()<INVTOP?`<div class="invx"><span>가방 늘리기 <b>+${INVSTEP}칸</b> <small>(${invMax()} → ${invMax()+INVSTEP} · 최대 ${INVTOP})</small></span><button class="btn pri" id="invbuy" ${P.gold<invCost()?"disabled":""}>${fmt(invCost())}G</button></div>`:`<p class="sm">가방이 최대(${INVTOP}칸)예요.</p>`;
   const L=P.inv.filter(it=>INVF==="all"||it.s===INVF);
-  $("inv").innerHTML=`<div class="pills">${[["all","전체"],...SLOTS.map(k=>[k,sln(k)])].map(([k,n])=>`<button class="pill${INVF===k?" on":""}" data-invf="${k}">${n}${k==="all"?"":" "+P.inv.filter(i=>i.s===k).length}</button>`).join("")}</div>`+(L.length?L.slice().sort((a,b)=>b.t-a.t||b.k-a.k).map(it=>`<div class="it">${itTile(it)}<span class="tn"><b>${esc(itemName(it,P.cls))} <span class="k">+${it.k}</span></b><small>${itStat(it)}</small></span><button class="btn" data-eqi="${it.id}">착용</button><button class="btn" data-sell="${it.id}">${fmt(sellPrice(it))}G</button></div>`).join(""):`<p class="sm">${P.inv.length?"이 부위 장비가 없어요.":"가방이 비었어요. 보스는 10%, 일반 몹은 10만분의 1 확률로 장비를 줘요."}</p>`);
+  $("inv").innerHTML=`<div class="pills">${[["all","전체"],...SLOTS.map(k=>[k,sln(k)])].map(([k,n])=>`<button class="pill${INVF===k?" on":""}" data-invf="${k}">${n}${k==="all"?"":" "+P.inv.filter(i=>i.s===k).length}</button>`).join("")}</div>`+(L.length?L.slice().sort((a,b)=>b.t-a.t||b.k-a.k).map(it=>`<div class="it">${itTile(it)}<span class="tn"><b>${esc(itemName(it,P.cls))} <span class="k">+${it.k}</span></b><small>${itStat(it)}</small></span><button class="btn" data-eqi="${it.id}">착용</button><button class="btn sell" data-sell="${it.id}"><small>팔기</small>${fmt(sellPrice(it))}G</button></div>`).join(""):`<p class="sm">${P.inv.length?"이 부위 장비가 없어요.":"가방이 비었어요. 보스는 10%, 일반 몹은 10만분의 1 확률로 장비를 줘요."}</p>`);
   $("invh").textContent="더 좋은 장비를 얻으면 부위마다 자동으로 바꿔 껴요."}
 let ENSEL=null;
 function allItems(){return [...SLOTS.map(k=>P.eq[k]),...P.inv].filter(Boolean)}
@@ -843,6 +863,16 @@ function openJob(){const n=jobNext(),J=JOBS[P.cls],cur=jobOf(P);let h=`<h2>${cur
   $("mbox").innerHTML=h;$("modal").hidden=false;try{document.querySelectorAll("[data-jpv]").forEach(cv=>drawPv(cv,P.cls,P.look||{s:0,h:0},0))}catch(e){}}
 function doJob(i){const n=jobNext();if(!n||!n.ok)return;const j=JOBS[P.cls][i-1],nm=j.n[n.nl-1];
   confirmBox(`<b>${nm}</b>(으)로 전직할까요?<br>${fmt(n.r.g)}G가 들어요.`,()=>setTimeout(()=>confirmBox(`정말 <b>${nm}</b>(으)로 전직할까요?<br><b class="c-red">되돌릴 수 없어요.</b>`,()=>{P.gold-=n.r.g;P.job=i;P.jobLv=n.nl;if(P.autoSp&&P.sp)spAutoFree();log(`⭐ ${nm}(으)로 전직!`,"c-gold");chSys(`${P.name} 님이 ${nm}(으)로 전직했어요!`);toast(`⭐ ${nm} 전직!`);save();refresh()}),50))}
+/* ===== 업데이트 알림: 새 버전이 올라오면 위에 알림 ===== */
+const UPD={skip:0,shown:0};
+async function updCheck(){try{if(!/github\.io$/.test(location.hostname)||document.hidden)return;
+  const t=await (await fetch(location.pathname.replace(/[^/]*$/,"")+"index.html?v="+Date.now(),{cache:"no-store"})).text();
+  const m=t.match(/const BUILD=(\d+)/);if(!m)return;const nb=+m[1];if(nb<=BUILD||nb===UPD.skip||nb===UPD.shown)return;
+  const pm=t.match(/const PATCH=\[\["b\d+","([^"]*)"/);UPD.shown=nb;$("updtx").textContent="b"+nb+(pm?" · "+pm[1]:"");$("updb").hidden=false;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}catch(e){}}
+document.addEventListener("click",e=>{const t=e.target;
+  if(t.closest("#updgo")){try{save()}catch(e){}$("updb").hidden=true;(async()=>{try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}location.reload()})();return}
+  if(t.closest("#updno")){UPD.skip=UPD.shown;$("updb").hidden=true}});
+setTimeout(updCheck,8000);setInterval(updCheck,5*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});
 /* ===== 채팅 (올드 헌터 서버, 최근 50개) ===== */
 const CHAT_URL="https://script.google.com/macros/s/AKfycbyIUFHThHydNWSyzd_gGdb_D7yOkSYDMSr6CZrlHzdm9G0YT4q6LSgkm5hT-j-vYbxAdw/exec";
 const CH={seen:Date.now(),ok:null,msgs:[],last:0,open:false,tm:0,sentT:0,sentM:"",err:""};
@@ -862,7 +892,7 @@ function openChat(){CH.open=true;CH.seen=Date.now();$("tchat").setAttribute("ari
 function closeChat(){CH.open=false;CH.seen=Date.now();$("tchat").setAttribute("aria-pressed","false");$("chw").hidden=true;chDraw();chSched()}
 async function chSend(txt,sys){txt=String(txt||"").trim().slice(0,60);if(!txt||!P||inArtifact)return;const now=Date.now();
   if(!sys){if(now-CH.sentT<3000){toast("3초에 한 번만 보낼 수 있어요");return}if(txt===CH.sentM){toast("같은 말을 연달아 보낼 수 없어요");return}if(BADNM.test(txt)){toast("쓸 수 없는 말이 있어요");return}CH.sentT=now;CH.sentM=txt}
-  try{const j=await chGet({a:"send",id:chDid(),n:P.name,c:jobName(P),lv:P.lv,m:txt,sys:sys?1:0});if(!j.ok){if(!sys)toast(j.err||"못 보냈어요");return}if(!sys)$("chi").value="";await chPoll()}catch(e){if(!sys)toast("채팅 연결이 잠시 안 돼요")}}
+  try{const j=await chGet({a:"send",id:chDid(),n:P.name,cls:jobName(P),lv:P.lv,m:txt,sys:sys?1:0});if(!j.ok){if(!sys)toast(j.err||"못 보냈어요");return}if(!sys)$("chi").value="";await chPoll()}catch(e){if(!sys)toast("채팅 연결이 잠시 안 돼요")}}
 function chSys(m){chSend(m,true)}
 let CHLP=null;
 document.addEventListener("pointerdown",e=>{const n=e.target.closest("[data-chu]");if(!n)return;CHLP=setTimeout(()=>{CHLP=null;const u=n.dataset.chu;if(u===chDid().slice(0,8))return;confirmBox(`<b>${esc(n.dataset.chn)}</b> 님의 글을 숨길까요?<br><span class="sm">이 기기에서만 숨겨져요.</span>`,()=>{const L=chBlk();L.push(u);try{localStorage.setItem("oh-block",JSON.stringify(L))}catch(e){}chDraw()})},600)});
