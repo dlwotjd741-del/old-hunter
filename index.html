@@ -143,6 +143,13 @@ input[type=text]{width:100%;background:#0005;border:1px solid var(--line);border
 .svsum{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:70;background:rgba(18,16,13,.95);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-align:center;font-size:13px;line-height:1.6;pointer-events:none}
 .instTop{position:fixed;z-index:26;right:10px;top:calc(env(safe-area-inset-top) + 132px);border:1px solid var(--gold);background:rgba(18,16,13,.88);color:var(--gold);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;min-height:34px}
 .instTop[hidden]{display:none}body.pso .instTop{display:none}
+.wrap{max-width:none!important}.hr1{max-width:none!important}
+@media (min-width:700px){.psheet,.sheet,.chw{max-width:720px!important}.bossg{width:min(720px,calc(100vw - 24px))!important}}
+.zmb{position:fixed;z-index:24;left:10px;top:calc(env(safe-area-inset-top) + 100px);display:flex;flex-direction:column;gap:6px}
+.zmb button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(18,16,13,.82);color:var(--ink);font:700 18px/1 var(--ff,system-ui);position:relative}
+.zmb button::after{content:"";position:absolute;inset:-4px}.zmb span{font-size:10px;color:var(--mute);text-align:center}
+body.pso .zmb{display:none}
+.zmsel{display:flex;gap:4px;flex-wrap:wrap}.zmsel button{min-width:44px;min-height:34px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;font:inherit;font-size:12px}.zmsel button.on{border-color:var(--gold);color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:60;background:#000d;border:1px solid var(--line);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .sm{font-size:12px;color:var(--mute)}
@@ -263,6 +270,7 @@ body.pso .psheet{display:flex}
     <div class="card"><h3>자동 설정</h3>
       <div class="tg"><span>체력 50% 아래면 물약 자동 사용</span><button class="sw" id="swPot" aria-pressed="true" aria-label="물약 자동 사용"></button></div>
       <div class="tg"><span>물약 20개 아래면 100개 자동 구매</span><button class="sw" id="swBuy" aria-pressed="true" aria-label="물약 자동 구매"></button></div>
+      <div class="tg"><span>화면 배율</span><span class="zmsel" id="zmsel"></span></div>
       <div class="tg"><span>조작이 없으면 절전 모드로</span><span class="svsel" id="svsel"></span></div>
       <div class="tg"><span>배터리 20% 아래면 절전 모드로</span><button class="sw" id="swSvb" aria-pressed="false" aria-label="배터리 절전"></button></div>
       <div class="row" style="margin:6px 0"><button class="btn" id="svNow">🌙 지금 절전 모드</button></div>
@@ -310,6 +318,7 @@ body.pso .psheet{display:flex}
 <div class="cc" id="cc" hidden><div class="ccw" id="ccw"></div></div>
 <div class="svw" id="svw" hidden role="button" aria-label="절전 모드 — 화면을 1초 길게 누르면 풀려요"><div class="svb" id="svb"></div><div class="svh" id="svh"></div></div>
 <button type="button" class="instTop" id="instTop" hidden>📲 앱 설치</button>
+<div class="zmb" id="zmb"><button type="button" data-zm="1" aria-label="크게 보기">+</button><span id="zmv">100%</span><button type="button" data-zm="-1" aria-label="작게 보기">−</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -389,8 +398,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports={zoneFor,TIERP,CLS
 
 </script>
 <script>
-const BUILD=21;
-const PATCH=[["b21","앱 설치 잘 보이게: 오른쪽 위 '📲 앱 설치' 버튼(설치 전까지) · 처음 안내가 캐릭터 만들기 화면 뒤에 가려지던 문제 수정 · 카카오톡·네이버 앱 안에서 열면 크롬/사파리로 여는 방법 안내(안드로이드는 크롬으로 열기 버튼)"],["b20","절전 모드(픽셀 히어로즈와 같은 방식): 화면을 검게 하고 그림을 멈춰 배터리를 아끼고, 사냥은 그대로 · 시계·경과 시간·레벨·얻은 골드·경험치·처치·가방·체력과 경고(사망·물약 소진·가방 가득) 표시, 1분마다 글자 위치 이동 · 화면을 1초 길게 누르면 풀리고 그동안 얻은 것 요약 · 조작이 없으면 자동 진입(끔/1/3/5/10분, 기본 3분) · 배터리 20% 아래 자동 진입(선택) · 사냥 탭 자동 설정과 전체 메뉴에서 바로 켜기"],["b19","착용 장비는 위쪽 프로필을 누르면 보임(능력치와 같은 창) · 하단 '장비' 탭은 '가방' 탭으로 · 가방은 기본 50칸, 골드로 10칸씩 최대 300칸까지 늘리기(5,000G부터 1.25배씩)"],["b18","앱 설치: 휴대폰 홈 화면에 올드 헌터 아이콘으로 설치(주소창 없이 앱처럼) · 전체 메뉴 → 앱 설치 · 처음 한 번 안내 · 아이폰은 사파리 공유 → 홈 화면에 추가 · 인터넷이 잠깐 끊겨도 마지막 화면으로 열림"],["b17","모습 보완: 전직 갈래마다 포인트 색·옷 색조·발밑 고리(2차는 금빛 테와 고리 하나 더) · 수호기사는 큰 방패 · 궁수 팔보호대, 마법사 곁에 떠 있는 마법서 · 강화 연출 칸에 장비 아이콘"],["b16","능력치는 위쪽 프로필(레벨·이름)을 누르면 창으로 열림(공격·방어·체력·공격속도·치명타·골드 + 힘·덱·럭) · 채팅은 하단 탭에 '채팅' 버튼(새 글 수 표시), 창은 탭 위로 열림 · 필드 위 채팅 미리보기는 없앰"],["b15","채팅: 전체 채널 하나(최근 50개) · 필드 왼쪽 아래 최근 2줄 미리보기, 누르면 채팅 창 · 전체 메뉴에 채팅 · 60자, 3초에 한 번, 같은 말 연달아 금지 · 이름 길게 누르면 그 사람 글 숨기기(내 기기만) · +9 이상 강화 성공·9·10단계 장비·전직은 자동 알림 · 미리보기 끄기 설정 · 깃허브 판에서만 켜짐"],["b14","장비 디자인: 부위·직업별 도트 아이콘(검·활·지팡이, 투구·두건·모자, 갑옷·가죽옷·로브, 방패·팔보호대·마법서, 신발) · 단계 색 테두리, 5단계부터 보석 · 강화 수치 딱지(+7부터 금색) · 투구·신발 단계 색이 캐릭터에 보임 · 기사는 방패를 듦"],["b13","전직: Lv30 1차(기사 수호기사/광전사 · 궁수 저격수/유격수 · 마법사 원소술사/흑마법사), Lv60 2차(같은 갈래 상위) · 조건은 레벨 + 사냥터 보스 1회 + 골드 · 갈래마다 장단점과 고유 효과 · 1차 뒤 갈래 바꾸기 100,000G · 조건이 되면 이름 옆 '전직 가능'"],["b12","장비 부위 확장: 무기 + 투구·갑옷·방패(궁수 팔보호대, 마법사 마법서)·신발 5칸 · 방어구 능력치를 갑옷 40%·방패 25%·투구 20%·신발 15%로 나눔(4부위가 같으면 예전과 똑같음) · 드랍은 부위 5종 중 하나 · 상점 부위별 판매 · 가방 50칸·부위별 거르기 · 강화 탭 부위 알약 줄 · 기존 캐릭터는 입던 방어구와 같은 투구·방패·신발 1회 지급"],["b11","스탯 추가: 레벨 업마다 힘·덱·럭 3포인트(힘=공격력·체력, 덱=공격속도·방어, 럭=치명타·골드) · 추천 분배대로 자동으로 찍는 스위치(기본 켜짐) · 장비 탭 맨 위 능력치 카드(+ 길게 누르면 연속) · 초기화(레벨×500G) · 기존 캐릭터는 지금 능력치 그대로 추천 분배로 바꿔 줌"],["b10","활 동작 개선: 활을 손에 쥐고 몬스터 쪽으로 겨눔 · 쏘기 전에 시위를 당기고 화살을 메김 · 쏜 뒤 시위 떨림"],["b9","캐릭터를 날씬하게 다시 그림 · 앞·뒤·옆 세 방향 모습 추가(몬스터 쪽으로 몸을 돌림) · 걷는 동작 4박자 · 검기가 공격 방향을 따라감"],["b8","처음 들어오면 캐릭터 만들기: 시작 화면 → 직업 고르기(모습·능력 막대) → 모습 정하기(피부·머리/투구 색) → 이름 짓기(2~10글자, 한글·영문·숫자, 주사위로 아무 이름) → 확인 후 모험 시작"],["b7","강화 연출(빛이 모이다가 성공하면 번쩍, 실패하면 부서짐) · 자동 강화(목표 +N까지, 주문서가 떨어지거나 장비가 사라지면 멈춤, 중간에 그만하기) · 강화 연출 건너뛰기 설정 따로"],["b6","캐릭터·효과 보완: 캐릭터를 더 크고 자세하게 다시 그림 · 맞으면 붉게 번쩍 · 치명타와 보스 처치 때 화면 흔들림 · 기사 베기 자국, 화살 명중 불꽃, 마법 폭발 고리 · 몬스터가 쓰러질 때 잔상 · 레벨 업 빛기둥 · 물약·장비 획득·보스 등장 효과 · +7 이상 무기는 빛나고 좋은 방어구는 기운이 피어오름"],["b5","게임 화면을 크게: 필드가 화면을 가득 채움 · 사냥터를 포함한 모든 메뉴는 하단 탭을 누르면 아래에서 올라옴(다시 누르거나 아래로 끌면 닫힘) · 보스 게이지는 필드 아래쪽에 표시"],["b4","화면 틀을 픽셀 히어로즈와 같게: 색·글자 규칙 · 상단 상태 줄 · 하단 탭 아이콘 · 옆으로 밀어 탭 넘기기 · 탭 줄을 위로 밀거나 전체를 누르면 전체 메뉴 · 창을 아래로 끌어 닫기"],["b3","그래픽 다듬기: 캐릭터·몬스터 도트를 새로 그림(테두리·음영) · 몬스터가 이름에 맞는 모습으로 · 착용한 무기·방어구 단계 색이 캐릭터에 보임 · 사냥터마다 다른 바닥 무늬 · 타격·처치·레벨 업 효과 · 조준 표시"],["b2","전투 화면을 위에서 내려다보는 필드로 바꿈: 캐릭터가 사냥터를 돌아다니며 여러 몬스터를 찾아가 사냥 · 3번째 사냥터부터는 몬스터가 먼저 덤빔 · 작은 지도"],["b1","올드 헌터 첫 공개: 자동 사냥 · 사냥터 10곳 · 보스(200마리마다) · 보스 드랍 10%, 일반 몹 10만분의 1 · 무기/방어구 10단계 · +6 안전, +7부터 실패 시 소멸 · +10 승급 · 접속 안 한 동안 최대 8시간 사냥"]];
+const BUILD=22;
+const PATCH=[["b22","태블릿·가로 화면에서 필드가 화면을 꽉 채움 · 화면 배율 조정(70~140%): 필드 왼쪽 +/− 버튼, 두 손가락으로 벌리고 오므리기, 사냥 탭 자동 설정 · 넓은 화면에서는 메뉴 창도 더 넓게"],["b21","앱 설치 잘 보이게: 오른쪽 위 '📲 앱 설치' 버튼(설치 전까지) · 처음 안내가 캐릭터 만들기 화면 뒤에 가려지던 문제 수정 · 카카오톡·네이버 앱 안에서 열면 크롬/사파리로 여는 방법 안내(안드로이드는 크롬으로 열기 버튼)"],["b20","절전 모드(픽셀 히어로즈와 같은 방식): 화면을 검게 하고 그림을 멈춰 배터리를 아끼고, 사냥은 그대로 · 시계·경과 시간·레벨·얻은 골드·경험치·처치·가방·체력과 경고(사망·물약 소진·가방 가득) 표시, 1분마다 글자 위치 이동 · 화면을 1초 길게 누르면 풀리고 그동안 얻은 것 요약 · 조작이 없으면 자동 진입(끔/1/3/5/10분, 기본 3분) · 배터리 20% 아래 자동 진입(선택) · 사냥 탭 자동 설정과 전체 메뉴에서 바로 켜기"],["b19","착용 장비는 위쪽 프로필을 누르면 보임(능력치와 같은 창) · 하단 '장비' 탭은 '가방' 탭으로 · 가방은 기본 50칸, 골드로 10칸씩 최대 300칸까지 늘리기(5,000G부터 1.25배씩)"],["b18","앱 설치: 휴대폰 홈 화면에 올드 헌터 아이콘으로 설치(주소창 없이 앱처럼) · 전체 메뉴 → 앱 설치 · 처음 한 번 안내 · 아이폰은 사파리 공유 → 홈 화면에 추가 · 인터넷이 잠깐 끊겨도 마지막 화면으로 열림"],["b17","모습 보완: 전직 갈래마다 포인트 색·옷 색조·발밑 고리(2차는 금빛 테와 고리 하나 더) · 수호기사는 큰 방패 · 궁수 팔보호대, 마법사 곁에 떠 있는 마법서 · 강화 연출 칸에 장비 아이콘"],["b16","능력치는 위쪽 프로필(레벨·이름)을 누르면 창으로 열림(공격·방어·체력·공격속도·치명타·골드 + 힘·덱·럭) · 채팅은 하단 탭에 '채팅' 버튼(새 글 수 표시), 창은 탭 위로 열림 · 필드 위 채팅 미리보기는 없앰"],["b15","채팅: 전체 채널 하나(최근 50개) · 필드 왼쪽 아래 최근 2줄 미리보기, 누르면 채팅 창 · 전체 메뉴에 채팅 · 60자, 3초에 한 번, 같은 말 연달아 금지 · 이름 길게 누르면 그 사람 글 숨기기(내 기기만) · +9 이상 강화 성공·9·10단계 장비·전직은 자동 알림 · 미리보기 끄기 설정 · 깃허브 판에서만 켜짐"],["b14","장비 디자인: 부위·직업별 도트 아이콘(검·활·지팡이, 투구·두건·모자, 갑옷·가죽옷·로브, 방패·팔보호대·마법서, 신발) · 단계 색 테두리, 5단계부터 보석 · 강화 수치 딱지(+7부터 금색) · 투구·신발 단계 색이 캐릭터에 보임 · 기사는 방패를 듦"],["b13","전직: Lv30 1차(기사 수호기사/광전사 · 궁수 저격수/유격수 · 마법사 원소술사/흑마법사), Lv60 2차(같은 갈래 상위) · 조건은 레벨 + 사냥터 보스 1회 + 골드 · 갈래마다 장단점과 고유 효과 · 1차 뒤 갈래 바꾸기 100,000G · 조건이 되면 이름 옆 '전직 가능'"],["b12","장비 부위 확장: 무기 + 투구·갑옷·방패(궁수 팔보호대, 마법사 마법서)·신발 5칸 · 방어구 능력치를 갑옷 40%·방패 25%·투구 20%·신발 15%로 나눔(4부위가 같으면 예전과 똑같음) · 드랍은 부위 5종 중 하나 · 상점 부위별 판매 · 가방 50칸·부위별 거르기 · 강화 탭 부위 알약 줄 · 기존 캐릭터는 입던 방어구와 같은 투구·방패·신발 1회 지급"],["b11","스탯 추가: 레벨 업마다 힘·덱·럭 3포인트(힘=공격력·체력, 덱=공격속도·방어, 럭=치명타·골드) · 추천 분배대로 자동으로 찍는 스위치(기본 켜짐) · 장비 탭 맨 위 능력치 카드(+ 길게 누르면 연속) · 초기화(레벨×500G) · 기존 캐릭터는 지금 능력치 그대로 추천 분배로 바꿔 줌"],["b10","활 동작 개선: 활을 손에 쥐고 몬스터 쪽으로 겨눔 · 쏘기 전에 시위를 당기고 화살을 메김 · 쏜 뒤 시위 떨림"],["b9","캐릭터를 날씬하게 다시 그림 · 앞·뒤·옆 세 방향 모습 추가(몬스터 쪽으로 몸을 돌림) · 걷는 동작 4박자 · 검기가 공격 방향을 따라감"],["b8","처음 들어오면 캐릭터 만들기: 시작 화면 → 직업 고르기(모습·능력 막대) → 모습 정하기(피부·머리/투구 색) → 이름 짓기(2~10글자, 한글·영문·숫자, 주사위로 아무 이름) → 확인 후 모험 시작"],["b7","강화 연출(빛이 모이다가 성공하면 번쩍, 실패하면 부서짐) · 자동 강화(목표 +N까지, 주문서가 떨어지거나 장비가 사라지면 멈춤, 중간에 그만하기) · 강화 연출 건너뛰기 설정 따로"],["b6","캐릭터·효과 보완: 캐릭터를 더 크고 자세하게 다시 그림 · 맞으면 붉게 번쩍 · 치명타와 보스 처치 때 화면 흔들림 · 기사 베기 자국, 화살 명중 불꽃, 마법 폭발 고리 · 몬스터가 쓰러질 때 잔상 · 레벨 업 빛기둥 · 물약·장비 획득·보스 등장 효과 · +7 이상 무기는 빛나고 좋은 방어구는 기운이 피어오름"],["b5","게임 화면을 크게: 필드가 화면을 가득 채움 · 사냥터를 포함한 모든 메뉴는 하단 탭을 누르면 아래에서 올라옴(다시 누르거나 아래로 끌면 닫힘) · 보스 게이지는 필드 아래쪽에 표시"],["b4","화면 틀을 픽셀 히어로즈와 같게: 색·글자 규칙 · 상단 상태 줄 · 하단 탭 아이콘 · 옆으로 밀어 탭 넘기기 · 탭 줄을 위로 밀거나 전체를 누르면 전체 메뉴 · 창을 아래로 끌어 닫기"],["b3","그래픽 다듬기: 캐릭터·몬스터 도트를 새로 그림(테두리·음영) · 몬스터가 이름에 맞는 모습으로 · 착용한 무기·방어구 단계 색이 캐릭터에 보임 · 사냥터마다 다른 바닥 무늬 · 타격·처치·레벨 업 효과 · 조준 표시"],["b2","전투 화면을 위에서 내려다보는 필드로 바꿈: 캐릭터가 사냥터를 돌아다니며 여러 몬스터를 찾아가 사냥 · 3번째 사냥터부터는 몬스터가 먼저 덤빔 · 작은 지도"],["b1","올드 헌터 첫 공개: 자동 사냥 · 사냥터 10곳 · 보스(200마리마다) · 보스 드랍 10%, 일반 몹 10만분의 1 · 무기/방어구 10단계 · +6 안전, +7부터 실패 시 소멸 · +10 승급 · 접속 안 한 동안 최대 8시간 사냥"]];
 const $=id=>document.getElementById(id);
 const fmt=n=>{n=Math.floor(n);if(n>=1e8)return (n/1e8).toFixed(n>=1e9?0:1)+"억";if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+"만";return n.toLocaleString("ko-KR")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -488,6 +497,19 @@ function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&2
 function drawSpr(ctx,rows,pal,x,y,sz,flip){for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){const ch=rows[j][flip?rows[j].length-1-i:i];if(ch==='.')continue;const c=pal[ch];if(!c)continue;ctx.fillStyle=c;ctx.fillRect(Math.round(x+i*sz),Math.round(y+j*sz),Math.ceil(sz),Math.ceil(sz))}}
 
 const cv=$("sc"),cx=cv.getContext("2d");
+const ZOOMS=[.7,.85,1,1.2,1.4];
+const zoomV=()=>(P&&P.zoom)||1;
+function fieldT(W,H){return Math.max(16,Math.round(Math.min(W,H*1.15)/12.5*zoomV()))}
+function camC(full,view,c){const lim=full-view;return lim<0?lim/2:Math.max(0,Math.min(lim,c-view/2))}
+function zmUI(){const v=zoomV();const e=$("zmv");if(e)e.textContent=Math.round(v*100)+"%";const el=$("zmsel");if(el)el.innerHTML=ZOOMS.map(z=>`<button type="button" data-zv="${z}" class="${z===v?"on":""}">${Math.round(z*100)}%</button>`).join("")}
+function setZoom(z){if(!P)return;P.zoom=z;zmUI();save()}
+document.addEventListener("click",e=>{const t=e.target;let b;
+  if(b=t.closest("[data-zm]")){const i=ZOOMS.indexOf(zoomV()),j=Math.max(0,Math.min(ZOOMS.length-1,(i<0?2:i)+ +b.dataset.zm));setZoom(ZOOMS[j]);toast("화면 배율 "+Math.round(ZOOMS[j]*100)+"%");return}
+  if(b=t.closest("[data-zv]")){setZoom(+b.dataset.zv);return}});
+/* 두 손가락으로 벌리고 오므려 배율 */
+(()=>{let d0=0,z0=1;const cvs=$("sc");cvs.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);z0=zoomV()}},{passive:true});
+  cvs.addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),want=z0*d/d0;let best=ZOOMS[0];for(const z of ZOOMS)if(Math.abs(z-want)<Math.abs(best-want))best=z;if(best!==zoomV()){P.zoom=best;zmUI()}}},{passive:true});
+  cvs.addEventListener("touchend",e=>{if(d0&&e.touches.length<2){d0=0;save()}},{passive:true})})();
 function fitCv(){const r=cv.getBoundingClientRect();const w=Math.max(280,Math.round(r.width));if(cv.width!==w){cv.width=w;cv.height=Math.round(Math.min(340,w*.82))}}
 function hsh(x,y){let h=x*374761393+y*668265263;h=(h^(h>>13))*1274126177;return ((h^(h>>16))>>>0)/4294967295}
 function drawDeco(k,X,Y,T,v,z){const c=cx;switch(k){
@@ -504,8 +526,8 @@ function drawDeco(k,X,Y,T,v,z){const c=cx;switch(k){
  case 'p':c.fillStyle='#b0a070';c.fillRect(X,Y,T*.25,T*.8);c.fillStyle='#d0c090';c.fillRect(X-2,Y,T*.25+4,3);break;
  case 'l':c.fillStyle='#ff6a2a';c.fillRect(X,Y,T*.5,T*.25);c.fillStyle='#ffd34d';c.fillRect(X+3,Y+2,T*.2,2);break;
  case 'v':c.fillStyle='#8a5ad0';c.beginPath();c.arc(X,Y,T*.25,0,7);c.fill();c.fillStyle='#1a0a2a';c.beginPath();c.arc(X,Y,T*.12,0,7);c.fill();break}}
-function render(dt){fitCv();const W=cv.width,H=cv.height,z=ZONES[P.zone],pl=F.pl;const T=Math.round(W/12.5),px=T/11;
-  const camX=Math.max(0,Math.min(MW*T-W,pl.x*T-W/2)),camY=Math.max(0,Math.min(MH*T-H,pl.y*T-H/2));
+function render(dt){fitCv();const W=cv.width,H=cv.height,z=ZONES[P.zone],pl=F.pl;const T=fieldT(W,H),px=T/11;
+  const camX=camC(MW*T,W,pl.x*T),camY=camC(MH*T,H,pl.y*T);
   const x0=Math.floor(camX/T),y0=Math.floor(camY/T);
   for(let ty=y0;ty<=y0+Math.ceil(H/T)+1;ty++)for(let tx=x0;tx<=x0+Math.ceil(W/T)+1;tx++){const v=hsh(tx,ty);cx.fillStyle=shade(z.col,.62+v*.1+(((tx+ty)&1)?.03:0));cx.fillRect(Math.floor(tx*T-camX),Math.floor(ty*T-camY),T+1,T+1);
     if(v>.86){cx.fillStyle=shade(z.col,.5);cx.fillRect(tx*T-camX+T*.3,ty*T-camY+T*.6,3,2)}}
@@ -654,8 +676,8 @@ function deco3(k,X,Y,T,v,z,t){const c=cx,u=Math.max(1,Math.round(T/14)),col=z.co
  case 'l':{const p=.75+.25*Math.sin(t*3+v*9);c.globalAlpha=.35*p;c.fillStyle='#ff7a2a';c.beginPath();c.ellipse(X,Y,T*.5,T*.22,0,0,7);c.fill();c.globalAlpha=1;c.fillStyle='#c0391a';c.beginPath();c.ellipse(X,Y,T*.34,T*.14,0,0,7);c.fill();c.fillStyle='#ff8a2a';c.beginPath();c.ellipse(X,Y,T*.26,T*.1,0,0,7);c.fill();c.fillStyle='#ffe08a';c.fillRect(X-2*u,Y-u,4*u,u);break}
  case 'v':{const p=.7+.3*Math.sin(t*2+v*9);c.globalAlpha=.3*p;c.fillStyle='#b07af0';c.beginPath();c.arc(X,Y-T*.2,T*.4,0,7);c.fill();c.globalAlpha=1;c.fillStyle='#17100c';c.beginPath();c.arc(X,Y-T*.2,T*.22+u,0,7);c.fill();c.fillStyle='#8a5ad0';c.beginPath();c.arc(X,Y-T*.2,T*.22,0,7);c.fill();c.fillStyle='#1a0a2a';c.beginPath();c.arc(X,Y-T*.2,T*.1,0,7);c.fill();c.fillStyle='#ffffff';c.fillRect(X-2*u,Y-T*.2-2*u,u,u);break}}}
 function burst3(x,y,n,cols,sp,life){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.4+Math.random()*.8);G3.pt.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,l:life*(.6+Math.random()*.6),a:0,c:cols[i%cols.length],s:1+Math.random()*1.5,g:6})}if(G3.pt.length>260)G3.pt.splice(0,G3.pt.length-260)}
-function render(dt){fitCv();const W=cv.width,H=cv.height,zi=P.zone,z=ZONES[zi],pl=F.pl,T=Math.round(W/12.5),px=T/13,u=Math.max(1,Math.round(T/14)),tm=performance.now()/1000;
- const camX=Math.round(Math.max(0,Math.min(MW*T-W,pl.x*T-W/2))),camY=Math.round(Math.max(0,Math.min(MH*T-H,pl.y*T-H/2)));
+function render(dt){fitCv();const W=cv.width,H=cv.height,zi=P.zone,z=ZONES[zi],pl=F.pl,T=fieldT(W,H),px=T/13,u=Math.max(1,Math.round(T/14)),tm=performance.now()/1000;
+ const camX=Math.round(camC(MW*T,W,pl.x*T)),camY=Math.round(camC(MH*T,H,pl.y*T));
  const wc=P.eq.w?TCOL[P.eq.w.t]:'#7fe0f0',pp=T/14;
  /* 사건 감지: 치명타 · 피격 · 쓰러짐 · 물약 · 장비 획득 · 보스 등장 · 화살/마법 명중 */
  for(const f of F.fx)if(!f._s){f._s=1;if(f.t.indexOf('치명')===0)G3.sk=Math.max(G3.sk||0,.14)}
@@ -914,7 +936,7 @@ function drawLog(){$("log").innerHTML=P.log.map(([t,m,c])=>`<div class="${c}"><s
   const st=P.st;$("stats").innerHTML=`<div>처치<b>${fmt(st.kills)}</b></div><div>보스<b>${fmt(st.boss)}</b></div><div>장비 드랍<b>${st.drops}</b></div><div>강화 성공<b>${st.enOk}</b></div><div>장비 소멸<b>${st.breaks}</b></div><div>승급<b>${st.ups}</b></div><div>사망<b>${st.deaths}</b></div><div>플레이<b>${Math.floor((Date.now()-P.created)/864e5)}일</b></div><div>직업<b>${esc(jobName(P))}</b></div><div>빌드<b>b${BUILD}</b></div>`;
   $("patch").innerHTML=PATCH.map(p=>`<div><b>${p[0]}</b> ${p[1]}</div>`).join("")}
 let TAB="hunt";
-function refresh(){try{svUI()}catch(e){}hud();if(TAB==="hunt")drawZones();if(TAB==="eq")drawEq();if(TAB==="en")drawEn();if(TAB==="shop")drawShop();if(TAB==="log")drawLog();
+function refresh(){try{zmUI()}catch(e){}try{svUI()}catch(e){}hud();if(TAB==="hunt")drawZones();if(TAB==="eq")drawEq();if(TAB==="en")drawEn();if(TAB==="shop")drawShop();if(TAB==="log")drawLog();
   $("swPot").setAttribute("aria-pressed",P.autoPot);$("swBuy").setAttribute("aria-pressed",P.autoBuy)}
 
 /* ===== 접속 안 한 동안 ===== */
