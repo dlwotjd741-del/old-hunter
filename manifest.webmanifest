@@ -1,0 +1,2 @@
+{"name":"올드 헌터","short_name":"올드 헌터","description":"켜 두면 알아서 사냥하는 올드스쿨 방치형 RPG","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#12100d","theme_color":"#12100d","lang":"ko",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
